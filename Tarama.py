@@ -67,13 +67,65 @@ BIST_KODLARI = [
 
 hisseler = [kod + ".IS" for kod in BIST_KODLARI]
 
+# --- MOBİL YAN YANA KUTU VE ÜST ÜSTE (+/-) CSS AYARI ---
+st.markdown("""
+<style>
+    /* Yan menüdeki sütunların mobilde alt alta kaymasını engelle */
+    [data-testid="stSidebar"] [data-testid="stHorizontalBlock"] {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        gap: 4px !important;
+    }
+    [data-testid="stSidebar"] [data-testid="column"] {
+        min-width: 0 !important;
+        flex: 1 1 0 !important;
+        width: auto !important;
+    }
+    /* Sayı kutusunun + ve - butonlarını üst üste diz ve küçült */
+    [data-testid="stNumberInput"] > div {
+        position: relative !important;
+    }
+    [data-testid="stNumberInput"] input {
+        padding: 4px 22px 4px 6px !important;
+        font-size: 13px !important;
+        height: 34px !important;
+    }
+    [data-testid="stNumberInput"] button {
+        position: absolute !important;
+        right: 2px !important;
+        width: 18px !important;
+        height: 15px !important;
+        padding: 0 !important;
+        min-height: 0 !important;
+        line-height: 1 !important;
+    }
+    [data-testid="stNumberInput"] button:first-of-type {
+        bottom: 2px !important;
+    }
+    [data-testid="stNumberInput"] button:last-of-type {
+        top: 2px !important;
+    }
+    /* Selectbox (Zaman kutusu) sıkılaştırma */
+    [data-testid="stSidebar"] [data-testid="stSelectbox"] div[data-baseweb="select"] > div {
+        padding: 2px 4px !important;
+        font-size: 12px !important;
+        min-height: 34px !important;
+    }
+    [data-testid="stSidebar"] label {
+        font-size: 11px !important;
+        margin-bottom: 1px !important;
+    }
+</style>
+""", unsafe_allow_html=True)
+
 st.sidebar.header("⚙️ Gösterge & Zaman")
 st.sidebar.caption(f"Havuz: {len(hisseler)} BIST Hissesi")
 
 ZAMANLAR = ["15dk", "30dk", "1s", "2s", "4s", "Günlük"]
 aktif_kurallar = []
 
-# 1. Günlük Değişim (Yan yana tek satır)
+# 1. Günlük Değişim
 aktif_degisim = st.sidebar.checkbox("Günlük Değişim (%)", value=True)
 if aktif_degisim:
     c1, c2 = st.sidebar.columns(2)
@@ -81,7 +133,7 @@ if aktif_degisim:
     max_deg = c2.number_input("Max %", value=6.0, step=0.5)
     aktif_kurallar.append(f"Günlük Değişim %{min_deg} - %{max_deg}")
 
-# 2. Stokastik RSI (Zaman + Periyot + Max K yan yana)
+# 2. Stokastik RSI
 aktif_stoch = st.sidebar.checkbox("Stokastik RSI Yukarı Keser", value=True)
 if aktif_stoch:
     c1, c2, c3 = st.sidebar.columns([1.2, 1, 1])
@@ -90,7 +142,7 @@ if aktif_stoch:
     stoch_ust = c3.number_input("Max K", value=80, min_value=5, max_value=100, key="st_u")
     aktif_kurallar.append(f"Stokastik RSI Yukarı Keser (K<{stoch_ust}) — **{stoch_zaman}**")
 
-# 3. MACD (Üstte Zaman, Altta 3 parametre yan yana)
+# 3. MACD
 aktif_macd = st.sidebar.checkbox("MACD Yukarı Keser", value=True)
 if aktif_macd:
     c1, c2, c3, c4 = st.sidebar.columns([1.3, 1, 1, 1])
@@ -100,7 +152,7 @@ if aktif_macd:
     macd_sig = c4.number_input("Sinyal", value=9, min_value=2, key="mc_sg")
     aktif_kurallar.append(f"MACD ({macd_fast},{macd_slow},{macd_sig}) Yukarı Keser — **{macd_zaman}**")
 
-# 4. EMA Kesişimi (Zaman + Kısa + Uzun yan yana)
+# 4. EMA Kesişimi
 aktif_ema = st.sidebar.checkbox("EMA Yukarı Keser EMA", value=False)
 if aktif_ema:
     c1, c2, c3 = st.sidebar.columns([1.2, 1, 1])
@@ -109,7 +161,7 @@ if aktif_ema:
     ema_uzun = c3.number_input("Uzun", value=21, min_value=5, key="em_u")
     aktif_kurallar.append(f"EMA({ema_kisa}) Yukarı Keser EMA({ema_uzun}) — **{ema_zaman}**")
 
-# 5. SMA Kesişimi (Zaman + Kısa + Uzun yan yana)
+# 5. SMA Kesişimi
 aktif_sma = st.sidebar.checkbox("SMA Yukarı Keser SMA", value=False)
 if aktif_sma:
     c1, c2, c3 = st.sidebar.columns([1.2, 1, 1])
@@ -118,7 +170,7 @@ if aktif_sma:
     sma_uzun = c3.number_input("Uzun", value=50, min_value=5, key="sm_u")
     aktif_kurallar.append(f"SMA({sma_kisa}) Yukarı Keser SMA({sma_uzun}) — **{sma_zaman}**")
 
-# 6. RSI Sınır (Zaman + Periyot + Max RSI yan yana)
+# 6. RSI Sınır
 aktif_rsi = st.sidebar.checkbox("RSI Sınır Altında", value=False)
 if aktif_rsi:
     c1, c2, c3 = st.sidebar.columns([1.2, 1, 1])
@@ -126,8 +178,6 @@ if aktif_rsi:
     rsi_periyot = c2.number_input("Periyot", value=14, min_value=2, key="rs_p")
     rsi_max = c3.number_input("Max", value=45, min_value=5, max_value=95, key="rs_m")
     aktif_kurallar.append(f"RSI({rsi_periyot}) < {rsi_max} — **{rsi_zaman}**")
-
-
 
 
 st.subheader("📋 Seçili Tarama Kuralları")
