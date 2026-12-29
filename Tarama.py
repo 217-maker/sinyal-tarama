@@ -67,75 +67,68 @@ BIST_KODLARI = [
 
 hisseler = [kod + ".IS" for kod in BIST_KODLARI]
 
-st.sidebar.header("⚙️ Gösterge & Zaman Ayarları")
+st.sidebar.header("⚙️ Gösterge & Zaman")
 st.sidebar.caption(f"Havuz: {len(hisseler)} BIST Hissesi")
 
 ZAMANLAR = ["15dk", "30dk", "1s", "2s", "4s", "Günlük"]
 aktif_kurallar = []
 
-# 1. Günlük Değişim
+# 1. Günlük Değişim (Yan yana tek satır)
 aktif_degisim = st.sidebar.checkbox("Günlük Değişim (%)", value=True)
 if aktif_degisim:
     c1, c2 = st.sidebar.columns(2)
-    min_deg = c1.number_input("Min %", value=0.0, step=0.5, label_visibility="collapsed")
-    max_deg = c2.number_input("Max %", value=6.0, step=0.5, label_visibility="collapsed")
-    aktif_kurallar.append(f"Günlük Değişim %{min_deg} ile %{max_deg} arası")
+    min_deg = c1.number_input("Min %", value=0.0, step=0.5)
+    max_deg = c2.number_input("Max %", value=6.0, step=0.5)
+    aktif_kurallar.append(f"Günlük Değişim %{min_deg} - %{max_deg}")
 
-st.sidebar.divider()
-
-# 2. Stokastik RSI
+# 2. Stokastik RSI (Zaman + Periyot + Max K yan yana)
 aktif_stoch = st.sidebar.checkbox("Stokastik RSI Yukarı Keser", value=True)
 if aktif_stoch:
-    stoch_zaman = st.sidebar.radio("Stok Zaman", ZAMANLAR, index=5, horizontal=True, label_visibility="collapsed")
-    c1, c2 = st.sidebar.columns(2)
-    stoch_len = c1.number_input("Periyot", value=14, min_value=2, key="st_p")
-    stoch_ust = c2.number_input("Max K", value=80, min_value=5, max_value=100, key="st_u")
+    c1, c2, c3 = st.sidebar.columns([1.2, 1, 1])
+    stoch_zaman = c1.selectbox("Zaman", ZAMANLAR, index=5, key="st_z")
+    stoch_len = c2.number_input("Periyot", value=14, min_value=2, key="st_p")
+    stoch_ust = c3.number_input("Max K", value=80, min_value=5, max_value=100, key="st_u")
     aktif_kurallar.append(f"Stokastik RSI Yukarı Keser (K<{stoch_ust}) — **{stoch_zaman}**")
 
-st.sidebar.divider()
-
-# 3. MACD
+# 3. MACD (Üstte Zaman, Altta 3 parametre yan yana)
 aktif_macd = st.sidebar.checkbox("MACD Yukarı Keser", value=True)
 if aktif_macd:
-    macd_zaman = st.sidebar.radio("MACD Zaman", ZAMANLAR, index=5, horizontal=True, label_visibility="collapsed")
-    c1, c2, c3 = st.sidebar.columns(3)
-    macd_fast = c1.number_input("Hızlı", value=12, min_value=2, key="mc_f")
-    macd_slow = c2.number_input("Yavaş", value=26, min_value=5, key="mc_s")
-    macd_sig = c3.number_input("Sinyal", value=9, min_value=2, key="mc_sg")
+    c1, c2, c3, c4 = st.sidebar.columns([1.3, 1, 1, 1])
+    macd_zaman = c1.selectbox("Zaman", ZAMANLAR, index=5, key="mc_z")
+    macd_fast = c2.number_input("Hızlı", value=12, min_value=2, key="mc_f")
+    macd_slow = c3.number_input("Yavaş", value=26, min_value=5, key="mc_s")
+    macd_sig = c4.number_input("Sinyal", value=9, min_value=2, key="mc_sg")
     aktif_kurallar.append(f"MACD ({macd_fast},{macd_slow},{macd_sig}) Yukarı Keser — **{macd_zaman}**")
 
-st.sidebar.divider()
-
-# 4. EMA Kesişimi
+# 4. EMA Kesişimi (Zaman + Kısa + Uzun yan yana)
 aktif_ema = st.sidebar.checkbox("EMA Yukarı Keser EMA", value=False)
 if aktif_ema:
-    ema_zaman = st.sidebar.radio("EMA Zaman", ZAMANLAR, index=5, horizontal=True, label_visibility="collapsed")
-    c1, c2 = st.sidebar.columns(2)
-    ema_kisa = c1.number_input("Kısa EMA", value=9, min_value=2, key="em_k")
-    ema_uzun = c2.number_input("Uzun EMA", value=21, min_value=5, key="em_u")
+    c1, c2, c3 = st.sidebar.columns([1.2, 1, 1])
+    ema_zaman = c1.selectbox("Zaman", ZAMANLAR, index=5, key="em_z")
+    ema_kisa = c2.number_input("Kısa", value=9, min_value=2, key="em_k")
+    ema_uzun = c3.number_input("Uzun", value=21, min_value=5, key="em_u")
     aktif_kurallar.append(f"EMA({ema_kisa}) Yukarı Keser EMA({ema_uzun}) — **{ema_zaman}**")
 
-st.sidebar.divider()
-
-# 5. SMA Kesişimi
+# 5. SMA Kesişimi (Zaman + Kısa + Uzun yan yana)
 aktif_sma = st.sidebar.checkbox("SMA Yukarı Keser SMA", value=False)
 if aktif_sma:
-    sma_zaman = st.sidebar.radio("SMA Zaman", ZAMANLAR, index=0, horizontal=True, label_visibility="collapsed")
-    c1, c2 = st.sidebar.columns(2)
-    sma_kisa = c1.number_input("Kısa SMA", value=20, min_value=2, key="sm_k")
-    sma_uzun = c2.number_input("Uzun SMA", value=50, min_value=5, key="sm_u")
+    c1, c2, c3 = st.sidebar.columns([1.2, 1, 1])
+    sma_zaman = c1.selectbox("Zaman", ZAMANLAR, index=0, key="sm_z")
+    sma_kisa = c2.number_input("Kısa", value=20, min_value=2, key="sm_k")
+    sma_uzun = c3.number_input("Uzun", value=50, min_value=5, key="sm_u")
     aktif_kurallar.append(f"SMA({sma_kisa}) Yukarı Keser SMA({sma_uzun}) — **{sma_zaman}**")
 
-st.sidebar.divider()
-
-# 6. RSI Sınır
+# 6. RSI Sınır (Zaman + Periyot + Max RSI yan yana)
 aktif_rsi = st.sidebar.checkbox("RSI Sınır Altında", value=False)
 if aktif_rsi:
-    rsi_zaman = st.sidebar.radio("RSI Zaman", ZAMANLAR, index=5, horizontal=True, label_visibility="collapsed")
-    c1, c2 = st.sidebar.columns(2)
-    rsi_periyot = c1.number_input("RSI Periyot", value=14, min_value=2, key="rs_p")
-    rsi_max = c2.number_input("Max RSI", value=45, min_value=5, max_value=95, key="rs_m")
+    c1, c2, c3 = st.sidebar.columns([1.2, 1, 1])
+    rsi_zaman = c1.selectbox("Zaman", ZAMANLAR, index=5, key="rs_z")
+    rsi_periyot = c2.number_input("Periyot", value=14, min_value=2, key="rs_p")
+    rsi_max = c3.number_input("Max", value=45, min_value=5, max_value=95, key="rs_m")
     aktif_kurallar.append(f"RSI({rsi_periyot}) < {rsi_max} — **{rsi_zaman}**")
+
+
+
 
 st.subheader("📋 Seçili Tarama Kuralları")
 if aktif_kurallar:
