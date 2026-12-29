@@ -119,6 +119,75 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
+# --- MİNİMALİST DAR KUTUCUK VE ÜST ÜSTE (+/-) CSS AYARI ---
+st.markdown("""
+<style>
+    /* Kutucuk gruplarını sola yasla ve yayılmalarını engelle */
+    [data-testid="stSidebar"] [data-testid="stHorizontalBlock"] {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        justify-content: flex-start !important;
+        gap: 6px !important;
+    }
+    /* Sütunların ekranı kaplamasını durdur, sadece içeriği kadar yer kaplasın */
+    [data-testid="stSidebar"] [data-testid="column"] {
+        flex: 0 0 auto !important;
+        width: auto !important;
+        min-width: 0 !important;
+    }
+    /* Sayı kutusunu sadece sayı + oklar sığacak kadar daralt (56px) */
+    [data-testid="stSidebar"] [data-testid="stNumberInput"] {
+        width: 56px !important;
+        max-width: 56px !important;
+    }
+    [data-testid="stNumberInput"] > div {
+        position: relative !important;
+        width: 56px !important;
+    }
+    [data-testid="stNumberInput"] input {
+        width: 56px !important;
+        padding: 2px 18px 2px 5px !important;
+        font-size: 12px !important;
+        height: 30px !important;
+        text-align: left !important;
+    }
+    /* + ve - butonlarını sayının hemen sağında üst üste sıkıştır */
+    [data-testid="stNumberInput"] button {
+        position: absolute !important;
+        right: 1px !important;
+        width: 16px !important;
+        height: 13px !important;
+        padding: 0 !important;
+        min-height: 0 !important;
+        line-height: 1 !important;
+        border: none !important;
+    }
+    [data-testid="stNumberInput"] button:first-of-type {
+        bottom: 1px !important;
+    }
+    [data-testid="stNumberInput"] button:last-of-type {
+        top: 1px !important;
+    }
+    /* Zaman seçici kutusunu daralt (68px) */
+    [data-testid="stSidebar"] [data-testid="stSelectbox"] {
+        width: 68px !important;
+        max-width: 68px !important;
+    }
+    [data-testid="stSidebar"] [data-testid="stSelectbox"] div[data-baseweb="select"] > div {
+        padding: 1px 4px !important;
+        font-size: 11px !important;
+        min-height: 30px !important;
+    }
+    /* Üst etiketleri küçült */
+    [data-testid="stSidebar"] label {
+        font-size: 10px !important;
+        margin-bottom: 1px !important;
+        white-space: nowrap !important;
+    }
+</style>
+""", unsafe_allow_html=True)
+
 st.sidebar.header("⚙️ Gösterge & Zaman")
 st.sidebar.caption(f"Havuz: {len(hisseler)} BIST Hissesi")
 
@@ -136,7 +205,7 @@ if aktif_degisim:
 # 2. Stokastik RSI
 aktif_stoch = st.sidebar.checkbox("Stokastik RSI Yukarı Keser", value=True)
 if aktif_stoch:
-    c1, c2, c3 = st.sidebar.columns([1.2, 1, 1])
+    c1, c2, c3 = st.sidebar.columns(3)
     stoch_zaman = c1.selectbox("Zaman", ZAMANLAR, index=5, key="st_z")
     stoch_len = c2.number_input("Periyot", value=14, min_value=2, key="st_p")
     stoch_ust = c3.number_input("Max K", value=80, min_value=5, max_value=100, key="st_u")
@@ -145,7 +214,7 @@ if aktif_stoch:
 # 3. MACD
 aktif_macd = st.sidebar.checkbox("MACD Yukarı Keser", value=True)
 if aktif_macd:
-    c1, c2, c3, c4 = st.sidebar.columns([1.3, 1, 1, 1])
+    c1, c2, c3, c4 = st.sidebar.columns(4)
     macd_zaman = c1.selectbox("Zaman", ZAMANLAR, index=5, key="mc_z")
     macd_fast = c2.number_input("Hızlı", value=12, min_value=2, key="mc_f")
     macd_slow = c3.number_input("Yavaş", value=26, min_value=5, key="mc_s")
@@ -155,7 +224,7 @@ if aktif_macd:
 # 4. EMA Kesişimi
 aktif_ema = st.sidebar.checkbox("EMA Yukarı Keser EMA", value=False)
 if aktif_ema:
-    c1, c2, c3 = st.sidebar.columns([1.2, 1, 1])
+    c1, c2, c3 = st.sidebar.columns(3)
     ema_zaman = c1.selectbox("Zaman", ZAMANLAR, index=5, key="em_z")
     ema_kisa = c2.number_input("Kısa", value=9, min_value=2, key="em_k")
     ema_uzun = c3.number_input("Uzun", value=21, min_value=5, key="em_u")
@@ -164,7 +233,7 @@ if aktif_ema:
 # 5. SMA Kesişimi
 aktif_sma = st.sidebar.checkbox("SMA Yukarı Keser SMA", value=False)
 if aktif_sma:
-    c1, c2, c3 = st.sidebar.columns([1.2, 1, 1])
+    c1, c2, c3 = st.sidebar.columns(3)
     sma_zaman = c1.selectbox("Zaman", ZAMANLAR, index=0, key="sm_z")
     sma_kisa = c2.number_input("Kısa", value=20, min_value=2, key="sm_k")
     sma_uzun = c3.number_input("Uzun", value=50, min_value=5, key="sm_u")
@@ -173,7 +242,7 @@ if aktif_sma:
 # 6. RSI Sınır
 aktif_rsi = st.sidebar.checkbox("RSI Sınır Altında", value=False)
 if aktif_rsi:
-    c1, c2, c3 = st.sidebar.columns([1.2, 1, 1])
+    c1, c2, c3 = st.sidebar.columns(3)
     rsi_zaman = c1.selectbox("Zaman", ZAMANLAR, index=5, key="rs_z")
     rsi_periyot = c2.number_input("Periyot", value=14, min_value=2, key="rs_p")
     rsi_max = c3.number_input("Max", value=45, min_value=5, max_value=95, key="rs_m")
