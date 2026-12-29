@@ -68,6 +68,8 @@ BIST_KODLARI = [
 hisseler = [kod + ".IS" for kod in BIST_KODLARI]
 
 
+import streamlit.components.v1 as components
+
 st.markdown("""
 <style>
     /* Kutuları sola yasla ve yan yana diz */
@@ -85,29 +87,34 @@ st.markdown("""
         min-width: 0 !important;
         padding: 0 !important;
     }
-    /* iPhone Tekerlek (Wheel) Görünümü: KESİN DİKEY (YUKARI-AŞAĞI) DÖNÜŞ */
+    /* iPhone Tekerlek (Wheel) Görünümü */
     [data-testid="stSidebar"] [data-testid="stRadio"] > div[role="radiogroup"] {
         display: flex !important;
-        flex-direction: column !important; /* <-- Yana kaymayı tamamen durduran dikey kilit */
+        flex-direction: column !important;
         flex-wrap: nowrap !important;
         height: 66px !important;
         overflow-y: scroll !important;
-        overflow-x: hidden !important; /* <-- Yatay kaydırmayı yasakla */
+        overflow-x: hidden !important;
         scroll-snap-type: y mandatory !important;
         border: 1px solid #444 !important;
         border-radius: 8px !important;
-        padding: 22px 2px !important;
+        padding: 22px 0px !important;
         gap: 0px !important;
-        background: linear-gradient(180deg, rgba(0,0,0,0.6) 0%, rgba(0,200,83,0.18) 50%, rgba(0,0,0,0.6) 100%) !important;
+        background: linear-gradient(180deg, rgba(0,0,0,0.65) 0%, rgba(0,200,83,0.22) 50%, rgba(0,0,0,0.65) 100%) !important;
         scrollbar-width: none !important;
     }
     [data-testid="stSidebar"] [data-testid="stRadio"] > div[role="radiogroup"]::-webkit-scrollbar {
         display: none !important;
     }
-    /* Yuvarlak radyo noktasını gizle, sadece dönen yazıyı bırak */
-    [data-testid="stSidebar"] [data-testid="stRadio"] label > div:first-child {
+    /* YUVARLAK İŞARET KUTUSUNU KESİN OLARAK GİZLE */
+    [data-testid="stSidebar"] [data-testid="stRadio"] label > div:first-child,
+    [data-testid="stSidebar"] [data-testid="stRadio"] input[type="radio"] {
         display: none !important;
+        width: 0 !important;
+        height: 0 !important;
+        opacity: 0 !important;
     }
+    /* Satırları tam ortala ve seçili olanı parlak yeşil/beyaz vurgula */
     [data-testid="stSidebar"] [data-testid="stRadio"] label {
         display: flex !important;
         width: 100% !important;
@@ -120,7 +127,15 @@ st.markdown("""
         padding: 0 !important;
         margin: 0 !important;
         font-size: 12px !important;
-        font-weight: bold !important;
+        color: #888 !important;
+        transition: all 0.15s ease !important;
+    }
+    [data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked) {
+        color: #ffffff !important;
+        font-weight: 800 !important;
+        font-size: 13px !important;
+        border-top: 1px solid #00c853 !important;
+        border-bottom: 1px solid #00c853 !important;
     }
     /* Zaman çarkı 96px, Sayı çarkları 52px */
     [data-testid="stSidebar"] [data-testid="stHorizontalBlock"] > div:first-child [data-testid="stRadio"] > div[role="radiogroup"] {
@@ -136,6 +151,24 @@ st.markdown("""
     }
 </style>
 """, unsafe_allow_html=True)
+
+# Seçili olan her seçeneği tekerleğin tam merkezine kaydıran odaklayıcı
+components.html("""
+<script>
+function merkezeOturt() {
+    const gruplar = window.parent.document.querySelectorAll('[data-testid="stSidebar"] [data-testid="stRadio"] > div[role="radiogroup"]');
+    gruplar.forEach(grup => {
+        const secili = grup.querySelector('label:has(input:checked)');
+        if (secili) {
+            grup.scrollTop = secili.offsetTop - 22;
+        }
+    });
+}
+setTimeout(merkezeOturt, 150);
+setTimeout(merkezeOturt, 600);
+</script>
+""", height=0)
+
 
 
 st.sidebar.header("⚙️ Gösterge & Zaman")
