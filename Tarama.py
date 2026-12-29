@@ -3,10 +3,25 @@ import yfinance as yf
 import pandas as pd
 
 st.set_page_config(page_title="Sinyal Tarama", layout="centered")
-st.title("📈 BIST Günlük AL Tarayıcı")
-st.caption("Kriterler: Stokastik RSI Kesişimi + MACD Kesişimi + %0-%6 Değişim (Günlük)")
+st.title("📈 BIST Çoklu Zaman AL Tarayıcı")
 
-# Taranacak hisseler (BIST 30 örneği - İstediğiniz hisseleri ekleyebilirsiniz)
+# TradingView Tarzı Zaman Dilimi Seçim Butonları
+zaman_secimi = st.radio(
+    "Zaman Aralığı Seçin:",
+    options=["15 Dakika", "1 Saat", "4 Saat", "Günlük", "Haftalık"],
+    index=3,  # Varsayılan olarak "Günlük" seçili gelir
+    horizontal=True
+)
+
+# Seçilen zamana göre veri çekme ayarları
+zaman_ayarlari = {
+    "15 Dakika": {"interval": "15m", "period": "1mo"},
+    "1 Saat":    {"interval": "1h",  "period": "3mo"},
+    "4 Saat":    {"interval": "1h",  "period": "6mo"}, # 1h çekip 4h'ye dönüştüreceğiz
+    "Günlük":    {"interval": "1d",  "period": "1y"},
+    "Haftalık":  {"interval": "1wk", "period": "2y"}
+}
+
 hisseler = [
     "AEFES.IS", "AKBNK.IS", "ALARK.IS", "ARCLK.IS", "ASELS.IS", "ASTOR.IS",
     "BIMAS.IS", "BRSAN.IS", "DOAS.IS", "EKGYO.IS", "ENKAI.IS", "EREGL.IS",
@@ -16,12 +31,11 @@ hisseler = [
     "THYAO.IS", "TOASO.IS", "TUPRS.IS", "YKBNK.IS"
 ]
 
-# Telefondan esnetebileceğiniz değişim aralığı ayarları
 col1, col2 = st.columns(2)
 with col1:
-    min_degisim = st.number_input("Min Değişim (%)", value=0.0, step=0.5)
+    min_degisim = st.number_input("Günlük Min Değişim (%)", value=0.0, step=0.5)
 with col2:
-    max_degisim = st.number_input("Max Değişim (%)", value=6.0, step=0.5)
+    max_degisim = st.number_input("Günlük Max Değişim (%)", value=6.0, step=0.5)
 
 def indikatörleri_ekle(df):
     close = df["Close"]
@@ -33,7 +47,7 @@ def indikatörleri_ekle(df):
     rs = gain / loss
     df["RSI"] = 100 - (100 / (1 + rs))
     
-    # Stokastik RSI (14, 14, 3, 3) -> K ve D çizgileri
+    # Stokastik RSI (14, 14, 3, 3)
     min_rsi = df["RSI"].rolling(window=14).min()
     max_rsi = df["RSI"].rolling(window=14).max()
     stoch_raw = ((df["RSI"] - min_rsi) / (max_rsi - min_rsi)) * 100
@@ -48,42 +62,58 @@ def indikatörleri_ekle(df):
     
     return df
 
-if st.button("Günlük Taramayı Başlat", use_container_width=True):
+if st.button(f"{zaman_secimi} Taramayı Başlat", use_container_width=True):
     sonuclar = []
     ilerleme = st.progress(0)
+    ayar = zaman_ayarlari[zaman_secimi]
     
     for i, hisse in enumerate(hisseler):
         try:
-            # Günlük (1d) veri çekimi
-            df = yf.download(hisse, period="6mo", interval="1d", progress=False)
-            if df.empty or len(df) < 40:
+            # 1. Günlük değişim yüzdesini her zaman doğru hesaplamak için son 5 günlük veriyi çek
+            df_gunluk = yf.download(hisse, period="5d", interval="1d", progress=False)
+            if isinstance(df_gunluk.columns, pd.MultiIndex):
+                df_gunluk.columns = df_gunluk.columns.get_level_values(0)
+            if len(df_gunluk) < 2:
                 continue
+            gunluk_degisim = ((df_gunluk["Close"].iloc[-1] - df_gunluk["Close"].iloc[-2]) / df_gunluk["Close"].iloc[-2]) * 100
+
+            # Günlük değişim %0 ile %6 arasında değilse diğer hesaplamaları yapmadan hızlıca geç
+            if not (min_degisim <= gunluk_degisim <= max_degisim):
+                ilerleme.progress((i + 1) / len(hisseler))
+                continue
+
+            # 2. Seçilen zaman aralığına göre teknik analiz verisini çek
+            df = yf.download(hisse, period=ayar["period"], interval=ayar["interval"], progress=False)
             if isinstance(df.columns, pd.MultiIndex):
                 df.columns = df.columns.get_level_values(0)
+
+            # Eğer "4 Saat" seçildiyse, 1 saatlik mumları 4 saatlik mumlara dönüştür
+            if zaman_secimi == "4 Saat":
+                df = df.resample("4h").agg({
+                    "Open": "first",
+                    "High": "max",
+                    "Low": "min",
+                    "Close": "last",
+                    "Volume": "sum"
+                }).dropna()
+
+            if df.empty or len(df) < 40:
+                continue
 
             df = indikatörleri_ekle(df)
 
             son = df.iloc[-1]
             onceki = df.iloc[-2]
 
-            # 1. Günlük Değişim Yüzdesi Hesabı
-            degisim_yuzde = ((son["Close"] - onceki["Close"]) / onceki["Close"]) * 100
-
-            # 2. Stokastik RSI AL Koşulu (K çizgisi D çizgisini yukarı kesti)
+            # AL Koşulları (Seçilen zaman dilimine göre)
             kosul_stoch = (onceki["STOCH_K"] < onceki["STOCH_D"]) and (son["STOCH_K"] > son["STOCH_D"])
-
-            # 3. MACD AL Koşulu (MACD çizgisi Sinyali yukarı kesti)
             kosul_macd = (onceki["MACD"] < onceki["MACD_SIGNAL"]) and (son["MACD"] > son["MACD_SIGNAL"])
 
-            # 4. Değişim %0 ile %6 Arası Koşulu
-            kosul_degisim = (degisim_yuzde >= min_degisim) and (degisim_yuzde <= max_degisim)
-
-            # TÜM KOŞULLAR AYNI ANDA SAĞLANIYORSA LİSTEYE EKLE
-            if kosul_stoch and kosul_macd and kosul_degisim:
+            if kosul_stoch and kosul_macd:
                 sonuclar.append({
                     "Hisse": hisse.replace(".IS", ""),
                     "Fiyat": round(son["Close"], 2),
-                    "Değişim %": round(degisim_yuzde, 2),
+                    "Günlük %": round(gunluk_degisim, 2),
                     "Stok K": round(son["STOCH_K"], 1),
                     "RSI": round(son["RSI"], 1)
                 })
@@ -92,7 +122,7 @@ if st.button("Günlük Taramayı Başlat", use_container_width=True):
         ilerleme.progress((i + 1) / len(hisseler))
 
     if sonuclar:
-        st.success(f"{len(sonuclar)} hisse tüm AL kriterlerine uyuyor!")
+        st.success(f"[{zaman_secimi}] periyodunda {len(sonuclar)} hisse bulundu!")
         st.dataframe(pd.DataFrame(sonuclar), use_container_width=True, hide_index=True)
     else:
-        st.warning("Bugün tüm şartları aynı anda sağlayan hisse bulunamadı.")
+        st.warning(f"[{zaman_secimi}] periyodunda tüm şartları sağlayan hisse bulunamadı.")
