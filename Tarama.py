@@ -64,28 +64,18 @@ BIST_KODLARI = [
     "YAYLA", "YBTAS", "YEOTK", "YESIL", "YGGYO", "YGYO", "YKBNK", "YKSLN", "YONGA", "YUNSA",
     "YYAPI", "YYLGD", "ZEDUR", "ZOREN", "ZRGYO"
 ]
-
-hisseler = [kod + ".IS" for kod in BIST_KODLARI]
-
-# --- MOBİL YAN YANA KUTU VE ÜST ÜSTE (+/-) CSS AYARI ---
 st.markdown("""
 <style>
-    /* Yan menüdeki sütunların mobilde alt alta kaymasını engelle */
-    [data-testid="stSidebar"] [data-testid="stHorizontalBlock"] {
-        display: flex !important;
-        flex-direction: row !important;
-        flex-wrap: nowrap !important;
-        gap: 4px !important;
-    /* Kutucukların arasındaki boşluğu buradan ayarlayın (örn: 2px veya 4px) */
+    /* 1. KUTUCUKLARI SOLA YASLA VE ARALARINDAKİ BOŞLUĞU AYARLA */
     [data-testid="stSidebar"] [data-testid="stHorizontalBlock"] {
         display: flex !important;
         flex-direction: row !important;
         flex-wrap: nowrap !important;
         justify-content: flex-start !important;
-        gap: 3px !important;  /* <-- İKİ KUTU ARASI BOŞLUK (0px yaparsanız yapışır) */
+        gap: 4px !important; /* <-- KUTULAR ARASI MESAFE (0px yaparsanız yapışır) */
     }
 
-    /* Sütunların sağa doğru açılmasını engelleyen kilit kural */
+    /* 2. SÜTUNLARIN SAĞA DOĞRU AÇILMASINI ENGELLE */
     [data-testid="stSidebar"] [data-testid="stColumn"],
     [data-testid="stSidebar"] [data-testid="column"] {
         flex: 0 0 auto !important;
@@ -94,104 +84,55 @@ st.markdown("""
         padding: 0 !important;
     }
 
-    /* Sayı kutusunun + ve - butonlarını üst üste diz ve küçült */
-    [data-testid="stNumberInput"] > div {
-        position: relative !important;
+    /* 3. SAYI KUTUSU GENİŞLİĞİ (Rakamlara yer açmak için 62px yaptık) */
+    [data-testid="stSidebar"] [data-testid="stNumberInput"],
+    [data-testid="stSidebar"] [data-testid="stNumberInput"] > div,
+    [data-testid="stSidebar"] [data-testid="stNumberInput"] input {
+        width: 62px !important; /* <-- KUTU ENİ (Daraltmak için 54px, genişletmek için 68px yapın) */
+        max-width: 62px !important;
     }
-    [data-testid="stNumberInput"] input {
-        padding: 4px 22px 4px 6px !important;
-        font-size: 13px !important;
-        height: 34px !important;
-    }
-    [data-testid="stNumberInput"] button {
-        position: absolute !important;
-        right: 2px !important;
-        width: 18px !important;
-        height: 15px !important;
-        padding: 0 !important;
-        min-height: 0 !important;
-        line-height: 1 !important;
-    }
-    [data-testid="stNumberInput"] button:first-of-type {
-        bottom: 2px !important;
-    }
-    [data-testid="stNumberInput"] button:last-of-type {
-        top: 2px !important;
-    }
-    /* Selectbox (Zaman kutusu) sıkılaştırma */
-    [data-testid="stSidebar"] [data-testid="stSelectbox"] div[data-baseweb="select"] > div {
-        padding: 2px 4px !important;
-        font-size: 12px !important;
-        min-height: 34px !important;
-    }
-    [data-testid="stSidebar"] label {
-        font-size: 11px !important;
-        margin-bottom: 1px !important;
-    }
-</style>
-""", unsafe_allow_html=True)
 
-# --- MİNİMALİST DAR KUTUCUK VE ÜST ÜSTE (+/-) CSS AYARI ---
-st.markdown("""
-<style>
-    /* Kutucuk gruplarını sola yasla ve yayılmalarını engelle */
-    [data-testid="stSidebar"] [data-testid="stHorizontalBlock"] {
-        display: flex !important;
-        flex-direction: row !important;
-        flex-wrap: nowrap !important;
-        justify-content: flex-start !important;
-        gap: 6px !important;
-    }
-    /* Sütunların ekranı kaplamasını durdur, sadece içeriği kadar yer kaplasın */
-    [data-testid="stSidebar"] [data-testid="column"] {
-        flex: 0 0 auto !important;
-        width: auto !important;
-        min-width: 0 !important;
-    }
-    /* Sayı kutusunu sadece sayı + oklar sığacak kadar daralt (56px) */
-    [data-testid="stSidebar"] [data-testid="stNumberInput"] {
-        width: 56px !important;
-        max-width: 56px !important;
-    }
-    [data-testid="stNumberInput"] > div {
+    /* 4. SAYI YAZISININ KESİLMEMESİ İÇİN İÇ BOŞLUK AYARI */
+    [data-testid="stSidebar"] [data-testid="stNumberInput"] > div {
         position: relative !important;
-        width: 56px !important;
     }
-    [data-testid="stNumberInput"] input {
-        width: 56px !important;
-        padding: 2px 18px 2px 5px !important;
+    [data-testid="stSidebar"] [data-testid="stNumberInput"] input {
+        padding: 2px 18px 2px 4px !important; /* Sağdan sadece oklar kadar (18px) boşluk bırakır */
         font-size: 12px !important;
         height: 30px !important;
-        text-align: left !important;
+        text-align: center !important;
     }
-    /* + ve - butonlarını sayının hemen sağında üst üste sıkıştır */
-    [data-testid="stNumberInput"] button {
+
+    /* 5. ARTI (+) VE EKSİ (-) BUTONLARINI ÜST ÜSTE DİZ */
+    [data-testid="stSidebar"] [data-testid="stNumberInput"] button {
         position: absolute !important;
         right: 1px !important;
-        width: 16px !important;
+        width: 15px !important;
         height: 13px !important;
         padding: 0 !important;
         min-height: 0 !important;
         line-height: 1 !important;
         border: none !important;
     }
-    [data-testid="stNumberInput"] button:first-of-type {
+    [data-testid="stSidebar"] [data-testid="stNumberInput"] button:first-of-type {
         bottom: 1px !important;
     }
-    [data-testid="stNumberInput"] button:last-of-type {
+    [data-testid="stSidebar"] [data-testid="stNumberInput"] button:last-of-type {
         top: 1px !important;
     }
-    /* Zaman seçici kutusunu daralt (68px) */
+
+    /* 6. ZAMAN KUTUSU (Günlük, 15dk vb. kesilmemesi için 74px) */
     [data-testid="stSidebar"] [data-testid="stSelectbox"] {
-        width: 68px !important;
-        max-width: 68px !important;
+        width: 74px !important; /* <-- ZAMAN KUTUSU ENİ */
+        max-width: 74px !important;
     }
     [data-testid="stSidebar"] [data-testid="stSelectbox"] div[data-baseweb="select"] > div {
         padding: 1px 4px !important;
         font-size: 11px !important;
         min-height: 30px !important;
     }
-    /* Üst etiketleri küçült */
+
+    /* 7. ÜST ETİKETLER (Periyot, Max K vb.) */
     [data-testid="stSidebar"] label {
         font-size: 10px !important;
         margin-bottom: 1px !important;
@@ -199,6 +140,10 @@ st.markdown("""
     }
 </style>
 """, unsafe_allow_html=True)
+
+hisseler = [kod + ".IS" for kod in BIST_KODLARI]
+
+
 
 st.sidebar.header("⚙️ Gösterge & Zaman")
 st.sidebar.caption(f"Havuz: {len(hisseler)} BIST Hissesi")
