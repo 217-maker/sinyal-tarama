@@ -1,7 +1,6 @@
 import streamlit as st
 import yfinance as yf
 import pandas as pd
-import pandas_ta as ta
 
 st.set_page_config(page_title="Sinyal Tarama", layout="centered")
 st.title("📈 BIST Teknik AL Tarayıcı")
@@ -11,6 +10,34 @@ hisseler = ["THYAO.IS", "ASELS.IS", "KCHOL.IS", "AKBNK.IS", "EREGL.IS",
 
 rsi_sinir = st.slider("Maksimum RSI Değeri", 20, 70, 45)
 stok_sinir = st.slider("Maksimum Stokastik RSI", 10, 80, 35)
+
+# Saf Pandas ile İndikatör Hesaplama Fonksiyonları
+def indikatörleri_ekle(df):
+    close = df["Close"]
+    
+    # SMA 20 ve EMA 50
+    df["SMA20"] = close.rolling(window=20).mean()
+    df["EMA50"] = close.ewm(span=50, adjust=False).mean()
+    
+    # RSI (14)
+    delta = close.diff()
+    gain = (delta.where(delta > 0, 0)).ewm(alpha=1/14, adjust=False).mean()
+    loss = (-delta.where(delta < 0, 0)).ewm(alpha=1/14, adjust=False).mean()
+    rs = gain / loss
+    df["RSI"] = 100 - (100 / (1 + rs))
+    
+    # Stokastik RSI (14)
+    min_rsi = df["RSI"].rolling(window=14).min()
+    max_rsi = df["RSI"].rolling(window=14).max()
+    df["STOCH_K"] = ((df["RSI"] - min_rsi) / (max_rsi - min_rsi)) * 100
+    
+    # MACD (12, 26, 9)
+    ema12 = close.ewm(span=12, adjust=False).mean()
+    ema26 = close.ewm(span=26, adjust=False).mean()
+    df["MACD"] = ema12 - ema26
+    df["MACD_SIGNAL"] = df["MACD"].ewm(span=9, adjust=False).mean()
+    
+    return df
 
 if st.button("Taramayı Başlat", use_container_width=True):
     sonuclar = []
@@ -24,20 +51,12 @@ if st.button("Taramayı Başlat", use_container_width=True):
             if isinstance(df.columns, pd.MultiIndex):
                 df.columns = df.columns.get_level_values(0)
 
-            df["RSI"] = ta.rsi(df["Close"], length=14)
-            df["EMA50"] = ta.ema(df["Close"], length=50)
-            df["SMA20"] = ta.sma(df["Close"], length=20)
-            
-            macd = ta.macd(df["Close"])
-            df["MACD"] = macd["MACD_12_26_9"]
-            df["MACD_SIGNAL"] = macd["MACDs_12_26_9"]
-            
-            stoch = ta.stochrsi(df["Close"])
-            df["STOCH_K"] = stoch["STOCHRSIk_14_14_3_3"]
+            df = indikatörleri_ekle(df)
 
             son = df.iloc[-1]
             onceki = df.iloc[-2]
 
+            # AL Koşulları
             kosul_rsi = son["RSI"] < rsi_sinir
             kosul_ema = son["Close"] > son["EMA50"]
             kosul_macd = (onceki["MACD"] < onceki["MACD_SIGNAL"]) and (son["MACD"] > son["MACD_SIGNAL"])
