@@ -76,12 +76,24 @@ st.markdown("""
         flex-direction: row !important;
         flex-wrap: nowrap !important;
         gap: 4px !important;
+    /* Kutucukların arasındaki boşluğu buradan ayarlayın (örn: 2px veya 4px) */
+    [data-testid="stSidebar"] [data-testid="stHorizontalBlock"] {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        justify-content: flex-start !important;
+        gap: 3px !important;  /* <-- İKİ KUTU ARASI BOŞLUK (0px yaparsanız yapışır) */
     }
+
+    /* Sütunların sağa doğru açılmasını engelleyen kilit kural */
+    [data-testid="stSidebar"] [data-testid="stColumn"],
     [data-testid="stSidebar"] [data-testid="column"] {
+        flex: 0 0 auto !important;
+        width: fit-content !important;
         min-width: 0 !important;
-        flex: 1 1 0 !important;
-        width: auto !important;
+        padding: 0 !important;
     }
+
     /* Sayı kutusunun + ve - butonlarını üst üste diz ve küçült */
     [data-testid="stNumberInput"] > div {
         position: relative !important;
