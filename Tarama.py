@@ -65,6 +65,8 @@ BIST_KODLARI = [
     "YYAPI", "YYLGD", "ZEDUR", "ZOREN", "ZRGYO"
 ]
 
+hisseler = [kod + ".IS" for kod in BIST_KODLARI]
+
 
 st.markdown("""
 <style>
