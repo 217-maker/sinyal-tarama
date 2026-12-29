@@ -85,19 +85,23 @@ st.markdown("""
         min-width: 0 !important;
         padding: 0 !important;
     }
-    /* iPhone Tekerlek (Wheel) Görünümü: Radyo listesini 66px yüksekliğinde kayan çarka çevir */
-    [data-testid="stSidebar"] [data-testid="stRadio"] > div {
+    /* iPhone Tekerlek (Wheel) Görünümü: KESİN DİKEY (YUKARI-AŞAĞI) DÖNÜŞ */
+    [data-testid="stSidebar"] [data-testid="stRadio"] > div[role="radiogroup"] {
+        display: flex !important;
+        flex-direction: column !important; /* <-- Yana kaymayı tamamen durduran dikey kilit */
+        flex-wrap: nowrap !important;
         height: 66px !important;
         overflow-y: scroll !important;
+        overflow-x: hidden !important; /* <-- Yatay kaydırmayı yasakla */
         scroll-snap-type: y mandatory !important;
         border: 1px solid #444 !important;
         border-radius: 8px !important;
-        padding: 22px 4px !important;
+        padding: 22px 2px !important;
         gap: 0px !important;
-        background: linear-gradient(180deg, rgba(0,0,0,0.6) 0%, rgba(0,200,83,0.15) 50%, rgba(0,0,0,0.6) 100%) !important;
+        background: linear-gradient(180deg, rgba(0,0,0,0.6) 0%, rgba(0,200,83,0.18) 50%, rgba(0,0,0,0.6) 100%) !important;
         scrollbar-width: none !important;
     }
-    [data-testid="stSidebar"] [data-testid="stRadio"] > div::-webkit-scrollbar {
+    [data-testid="stSidebar"] [data-testid="stRadio"] > div[role="radiogroup"]::-webkit-scrollbar {
         display: none !important;
     }
     /* Yuvarlak radyo noktasını gizle, sadece dönen yazıyı bırak */
@@ -105,21 +109,24 @@ st.markdown("""
         display: none !important;
     }
     [data-testid="stSidebar"] [data-testid="stRadio"] label {
+        display: flex !important;
+        width: 100% !important;
         height: 22px !important;
         min-height: 22px !important;
         line-height: 22px !important;
         scroll-snap-align: center !important;
         justify-content: center !important;
+        align-items: center !important;
         padding: 0 !important;
         margin: 0 !important;
         font-size: 12px !important;
         font-weight: bold !important;
     }
     /* Zaman çarkı 96px, Sayı çarkları 52px */
-    [data-testid="stSidebar"] [data-testid="stHorizontalBlock"] > div:first-child [data-testid="stRadio"] > div {
+    [data-testid="stSidebar"] [data-testid="stHorizontalBlock"] > div:first-child [data-testid="stRadio"] > div[role="radiogroup"] {
         width: 96px !important;
     }
-    [data-testid="stSidebar"] [data-testid="stHorizontalBlock"] > div:not(:first-child) [data-testid="stRadio"] > div {
+    [data-testid="stSidebar"] [data-testid="stHorizontalBlock"] > div:not(:first-child) [data-testid="stRadio"] > div[role="radiogroup"] {
         width: 52px !important;
     }
     [data-testid="stSidebar"] [data-testid="stWidgetLabel"] p {
@@ -129,6 +136,7 @@ st.markdown("""
     }
 </style>
 """, unsafe_allow_html=True)
+
 
 st.sidebar.header("⚙️ Gösterge & Zaman")
 st.sidebar.caption(f"Havuz: {len(hisseler)} BIST Hissesi")
