@@ -87,7 +87,18 @@ st.markdown("""
         min-width: 0 !important;
         padding: 0 !important;
     }
-    /* iPhone Tekerlek (Wheel) Görünümü */
+    /* KUTU ÜSTÜNDEKİ BAŞLIK YAZILARI (Zaman, Periyot vb.) GÖRÜNÜR KALSIN */
+    [data-testid="stSidebar"] [data-testid="stWidgetLabel"] {
+        display: block !important;
+        visibility: visible !important;
+    }
+    [data-testid="stSidebar"] [data-testid="stWidgetLabel"] p {
+        font-size: 10px !important;
+        margin-bottom: 2px !important;
+        text-align: center !important;
+        color: #ccc !important;
+    }
+    /* iPhone Tekerlek (Wheel) Gövdesi */
     [data-testid="stSidebar"] [data-testid="stRadio"] > div[role="radiogroup"] {
         display: flex !important;
         flex-direction: column !important;
@@ -106,28 +117,15 @@ st.markdown("""
     [data-testid="stSidebar"] [data-testid="stRadio"] > div[role="radiogroup"]::-webkit-scrollbar {
         display: none !important;
     }
-      /* YUVARLAK İŞARET KUTUSUNU KESİN OLARAK GİZLE (Güncel Streamlit Katmanı) */
-    [data-testid="stSidebar"] [data-testid="stRadio"] label > div:not(:last-child),
-    [data-testid="stSidebar"] [data-testid="stRadio"] label > span:first-child,
-    [data-testid="stSidebar"] [data-testid="stRadio"] input[type="radio"] {
+    /* SADECE TEKERLEK İÇİNDEKİ YUVARLAK NOKTAYI GİZLE */
+    [data-testid="stSidebar"] div[role="radiogroup"] label > div:first-child,
+    [data-testid="stSidebar"] div[role="radiogroup"] label [data-baseweb="radio"] > div:first-child {
         display: none !important;
-        visibility: hidden !important;
         width: 0 !important;
         height: 0 !important;
-        margin: 0 !important;
-        padding: 0 !important;
     }
-    /* Metin kutusunu tekerleğin tam genişliğine yay ve ortala */
-    [data-testid="stSidebar"] [data-testid="stRadio"] label > div:last-child {
-        width: 100% !important;
-        text-align: center !important;
-        margin: 0 !important;
-        padding: 0 !important;
-    }
-
-    }
-    /* Satırları tam ortala ve seçili olanı parlak yeşil/beyaz vurgula */
-    [data-testid="stSidebar"] [data-testid="stRadio"] label {
+    /* Tekerlek içindeki yazıyı tam ortala */
+    [data-testid="stSidebar"] div[role="radiogroup"] label {
         display: flex !important;
         width: 100% !important;
         height: 22px !important;
@@ -140,9 +138,14 @@ st.markdown("""
         margin: 0 !important;
         font-size: 12px !important;
         color: #888 !important;
-        transition: all 0.15s ease !important;
     }
-    [data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked) {
+    [data-testid="stSidebar"] div[role="radiogroup"] label > div:last-child {
+        width: 100% !important;
+        text-align: center !important;
+        margin: 0 !important;
+    }
+    /* Seçili olan değeri tekerleğin merkezinde vurgula */
+    [data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) {
         color: #ffffff !important;
         font-weight: 800 !important;
         font-size: 13px !important;
@@ -156,30 +159,9 @@ st.markdown("""
     [data-testid="stSidebar"] [data-testid="stHorizontalBlock"] > div:not(:first-child) [data-testid="stRadio"] > div[role="radiogroup"] {
         width: 52px !important;
     }
-    [data-testid="stSidebar"] [data-testid="stWidgetLabel"] p {
-        font-size: 10px !important;
-        margin-bottom: 2px !important;
-        text-align: center !important;
-    }
 </style>
 """, unsafe_allow_html=True)
 
-# Seçili olan her seçeneği tekerleğin tam merkezine kaydıran odaklayıcı
-components.html("""
-<script>
-function merkezeOturt() {
-    const gruplar = window.parent.document.querySelectorAll('[data-testid="stSidebar"] [data-testid="stRadio"] > div[role="radiogroup"]');
-    gruplar.forEach(grup => {
-        const secili = grup.querySelector('label:has(input:checked)');
-        if (secili) {
-            grup.scrollTop = secili.offsetTop - 22;
-        }
-    });
-}
-setTimeout(merkezeOturt, 150);
-setTimeout(merkezeOturt, 600);
-</script>
-""", height=0)
 
 
 
