@@ -70,16 +70,14 @@ hisseler = [kod + ".IS" for kod in BIST_KODLARI]
 
 st.markdown("""
 <style>
-    /* 1. KUTULARI SOLA YASLA VE ARALARINDAKİ BOŞLUĞU AYARLA */
+    /* Kutuları sola yasla ve yan yana diz */
     [data-testid="stSidebar"] [data-testid="stHorizontalBlock"] {
         display: flex !important;
         flex-direction: row !important;
         flex-wrap: nowrap !important;
         justify-content: flex-start !important;
-        gap: 4px !important;
+        gap: 6px !important;
     }
-
-    /* 2. SÜTUNLARIN YAYILMASINI ENGELLE */
     [data-testid="stSidebar"] [data-testid="stColumn"],
     [data-testid="stSidebar"] [data-testid="column"] {
         flex: 0 0 auto !important;
@@ -87,41 +85,50 @@ st.markdown("""
         min-width: 0 !important;
         padding: 0 !important;
     }
-
-    /* 3. TÜM SEÇİM KUTULARINI VARSAYILAN OLARAK 48px DARALT */
-    [data-testid="stSidebar"] [data-testid="stSelectbox"] {
-        width: 48px !important;
-        max-width: 48px !important;
+    /* iPhone Tekerlek (Wheel) Görünümü: Radyo listesini 66px yüksekliğinde kayan çarka çevir */
+    [data-testid="stSidebar"] [data-testid="stRadio"] > div {
+        height: 66px !important;
+        overflow-y: scroll !important;
+        scroll-snap-type: y mandatory !important;
+        border: 1px solid #444 !important;
+        border-radius: 8px !important;
+        padding: 22px 4px !important;
+        gap: 0px !important;
+        background: linear-gradient(180deg, rgba(0,0,0,0.6) 0%, rgba(0,200,83,0.15) 50%, rgba(0,0,0,0.6) 100%) !important;
+        scrollbar-width: none !important;
     }
-
-    /* 4. SADECE İLK SÜTUNDAKİ (1. KUTU) ZAMAN SEÇİCİYİ 96px YAP */
-    [data-testid="stSidebar"] [data-testid="stHorizontalBlock"] > div:first-child [data-testid="stSelectbox"] {
-        width: 96px !important;
-        max-width: 96px !important;
-    }
-
-    /* 5. AŞAĞI OK İŞARETİNİ (SVG) GİZLE (Sayıya dokununca liste açılır) */
-    [data-testid="stSidebar"] [data-testid="stSelectbox"] svg {
+    [data-testid="stSidebar"] [data-testid="stRadio"] > div::-webkit-scrollbar {
         display: none !important;
     }
-
-    /* 6. KUTU İÇİ YAZIYI ORTALA VE BOŞLUKLARI SIFIRLA */
-    [data-testid="stSidebar"] [data-testid="stSelectbox"] div[data-baseweb="select"] > div {
-        padding: 2px 2px !important;
-        font-size: 12px !important;
-        min-height: 30px !important;
-        justify-content: center !important;
+    /* Yuvarlak radyo noktasını gizle, sadece dönen yazıyı bırak */
+    [data-testid="stSidebar"] [data-testid="stRadio"] label > div:first-child {
+        display: none !important;
     }
-
-    /* 7. ÜST ETİKETLER */
-    [data-testid="stSidebar"] label {
+    [data-testid="stSidebar"] [data-testid="stRadio"] label {
+        height: 22px !important;
+        min-height: 22px !important;
+        line-height: 22px !important;
+        scroll-snap-align: center !important;
+        justify-content: center !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        font-size: 12px !important;
+        font-weight: bold !important;
+    }
+    /* Zaman çarkı 96px, Sayı çarkları 52px */
+    [data-testid="stSidebar"] [data-testid="stHorizontalBlock"] > div:first-child [data-testid="stRadio"] > div {
+        width: 96px !important;
+    }
+    [data-testid="stSidebar"] [data-testid="stHorizontalBlock"] > div:not(:first-child) [data-testid="stRadio"] > div {
+        width: 52px !important;
+    }
+    [data-testid="stSidebar"] [data-testid="stWidgetLabel"] p {
         font-size: 10px !important;
-        margin-bottom: 1px !important;
-        white-space: nowrap !important;
+        margin-bottom: 2px !important;
+        text-align: center !important;
     }
 </style>
 """, unsafe_allow_html=True)
-
 
 st.sidebar.header("⚙️ Gösterge & Zaman")
 st.sidebar.caption(f"Havuz: {len(hisseler)} BIST Hissesi")
@@ -129,65 +136,65 @@ st.sidebar.caption(f"Havuz: {len(hisseler)} BIST Hissesi")
 ZAMANLAR = ["15dk", "30dk", "1s", "2s", "4s", "Günlük"]
 aktif_kurallar = []
 
-# Çevirmeli liste için sayı aralıkları
-DEG_MIN_LISTE = [round(x * 0.5, 1) for x in range(-10, 21)]   # -5.0 ile +10.0 arası
-DEG_MAX_LISTE = [round(x * 0.5, 1) for x in range(0, 21)]     # 0.0 ile +10.0 arası
-PERIYOT_LISTE = list(range(2, 201))                           # 2 ile 200 arası tüm sayılar
-YUZDE_LISTE   = list(range(5, 101, 5))                        # 5, 10, 15 ... 100
+DEG_MIN_LISTE = [round(x * 0.5, 1) for x in range(-6, 15)]
+DEG_MAX_LISTE = [round(x * 0.5, 1) for x in range(0, 21)]
+PERIYOT_LISTE = [5, 7, 8, 9, 10, 12, 13, 14, 15, 20, 21, 26, 30, 34, 50, 55, 89, 100, 144, 200]
+YUZDE_LISTE   = [10, 15, 20, 25, 30, 35, 40, 45, 50, 60, 70, 75, 80, 85, 90, 100]
 
 # 1. Günlük Değişim
 aktif_degisim = st.sidebar.checkbox("Günlük Değişim (%)", value=True)
 if aktif_degisim:
     c1, c2 = st.sidebar.columns(2)
-    min_deg = c1.selectbox("Min %", DEG_MIN_LISTE, index=DEG_MIN_LISTE.index(0.0), key="dg_min")
-    max_deg = c2.selectbox("Max %", DEG_MAX_LISTE, index=DEG_MAX_LISTE.index(6.0), key="dg_max")
+    min_deg = c1.radio("Min %", DEG_MIN_LISTE, index=DEG_MIN_LISTE.index(0.0), key="dg_min")
+    max_deg = c2.radio("Max %", DEG_MAX_LISTE, index=DEG_MAX_LISTE.index(6.0), key="dg_max")
     aktif_kurallar.append(f"Günlük Değişim %{min_deg} - %{max_deg}")
 
 # 2. Stokastik RSI
 aktif_stoch = st.sidebar.checkbox("Stokastik RSI Yukarı Keser", value=True)
 if aktif_stoch:
     c1, c2, c3 = st.sidebar.columns(3)
-    stoch_zaman = c1.selectbox("Zaman", ZAMANLAR, index=5, key="st_z")
-    stoch_len   = c2.selectbox("Periyot", PERIYOT_LISTE, index=PERIYOT_LISTE.index(14), key="st_p")
-    stoch_ust   = c3.selectbox("Max K", YUZDE_LISTE, index=YUZDE_LISTE.index(80), key="st_u")
+    stoch_zaman = c1.radio("Zaman", ZAMANLAR, index=5, key="st_z")
+    stoch_len   = c2.radio("Periyot", PERIYOT_LISTE, index=PERIYOT_LISTE.index(14), key="st_p")
+    stoch_ust   = c3.radio("Max K", YUZDE_LISTE, index=YUZDE_LISTE.index(80), key="st_u")
     aktif_kurallar.append(f"Stokastik RSI Yukarı Keser (K<{stoch_ust}) — **{stoch_zaman}**")
 
 # 3. MACD
 aktif_macd = st.sidebar.checkbox("MACD Yukarı Keser", value=True)
 if aktif_macd:
     c1, c2, c3, c4 = st.sidebar.columns(4)
-    macd_zaman = c1.selectbox("Zaman", ZAMANLAR, index=5, key="mc_z")
-    macd_fast  = c2.selectbox("Hızlı", PERIYOT_LISTE, index=PERIYOT_LISTE.index(12), key="mc_f")
-    macd_slow  = c3.selectbox("Yavaş", PERIYOT_LISTE, index=PERIYOT_LISTE.index(26), key="mc_s")
-    macd_sig   = c4.selectbox("Sinyal", PERIYOT_LISTE, index=PERIYOT_LISTE.index(9), key="mc_sg")
+    macd_zaman = c1.radio("Zaman", ZAMANLAR, index=5, key="mc_z")
+    macd_fast  = c2.radio("Hızlı", PERIYOT_LISTE, index=PERIYOT_LISTE.index(12), key="mc_f")
+    macd_slow  = c3.radio("Yavaş", PERIYOT_LISTE, index=PERIYOT_LISTE.index(26), key="mc_s")
+    macd_sig   = c4.radio("Sinyal", PERIYOT_LISTE, index=PERIYOT_LISTE.index(9), key="mc_sg")
     aktif_kurallar.append(f"MACD ({macd_fast},{macd_slow},{macd_sig}) Yukarı Keser — **{macd_zaman}**")
 
 # 4. EMA Kesişimi
 aktif_ema = st.sidebar.checkbox("EMA Yukarı Keser EMA", value=False)
 if aktif_ema:
     c1, c2, c3 = st.sidebar.columns(3)
-    ema_zaman = c1.selectbox("Zaman", ZAMANLAR, index=5, key="em_z")
-    ema_kisa  = c2.selectbox("Kısa", PERIYOT_LISTE, index=PERIYOT_LISTE.index(9), key="em_k")
-    ema_uzun  = c3.selectbox("Uzun", PERIYOT_LISTE, index=PERIYOT_LISTE.index(21), key="em_u")
+    ema_zaman = c1.radio("Zaman", ZAMANLAR, index=5, key="em_z")
+    ema_kisa  = c2.radio("Kısa", PERIYOT_LISTE, index=PERIYOT_LISTE.index(9), key="em_k")
+    ema_uzun  = c3.radio("Uzun", PERIYOT_LISTE, index=PERIYOT_LISTE.index(21), key="em_u")
     aktif_kurallar.append(f"EMA({ema_kisa}) Yukarı Keser EMA({ema_uzun}) — **{ema_zaman}**")
 
 # 5. SMA Kesişimi
 aktif_sma = st.sidebar.checkbox("SMA Yukarı Keser SMA", value=False)
 if aktif_sma:
     c1, c2, c3 = st.sidebar.columns(3)
-    sma_zaman = c1.selectbox("Zaman", ZAMANLAR, index=0, key="sm_z")
-    sma_kisa  = c2.selectbox("Kısa", PERIYOT_LISTE, index=PERIYOT_LISTE.index(20), key="sm_k")
-    sma_uzun  = c3.selectbox("Uzun", PERIYOT_LISTE, index=PERIYOT_LISTE.index(50), key="sm_u")
+    sma_zaman = c1.radio("Zaman", ZAMANLAR, index=0, key="sm_z")
+    sma_kisa  = c2.radio("Kısa", PERIYOT_LISTE, index=PERIYOT_LISTE.index(20), key="sm_k")
+    sma_uzun  = c3.radio("Uzun", PERIYOT_LISTE, index=PERIYOT_LISTE.index(50), key="sm_u")
     aktif_kurallar.append(f"SMA({sma_kisa}) Yukarı Keser SMA({sma_uzun}) — **{sma_zaman}**")
 
 # 6. RSI Sınır
 aktif_rsi = st.sidebar.checkbox("RSI Sınır Altında", value=False)
 if aktif_rsi:
     c1, c2, c3 = st.sidebar.columns(3)
-    rsi_zaman   = c1.selectbox("Zaman", ZAMANLAR, index=5, key="rs_z")
-    rsi_periyot = c2.selectbox("Periyot", PERIYOT_LISTE, index=PERIYOT_LISTE.index(14), key="rs_p")
-    rsi_max     = c3.selectbox("Max", YUZDE_LISTE, index=YUZDE_LISTE.index(45), key="rs_m")
+    rsi_zaman   = c1.radio("Zaman", ZAMANLAR, index=5, key="rs_z")
+    rsi_periyot = c2.radio("Periyot", PERIYOT_LISTE, index=PERIYOT_LISTE.index(14), key="rs_p")
+    rsi_max     = c3.radio("Max", YUZDE_LISTE, index=YUZDE_LISTE.index(45), key="rs_m")
     aktif_kurallar.append(f"RSI({rsi_periyot}) < {rsi_max} — **{rsi_zaman}**")
+
 
 
 st.subheader("📋 Seçili Tarama Kuralları")
