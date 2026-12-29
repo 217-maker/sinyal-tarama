@@ -124,7 +124,7 @@ st.markdown("""
     /* 6. ZAMAN KUTUSU (Günlük, 15dk vb. kesilmemesi için 74px) */
     [data-testid="stSidebar"] [data-testid="stSelectbox"] {
         width: 74px !important; /* <-- ZAMAN KUTUSU ENİ */
-        max-width: 74px !important;
+        max-width: 86px !important;
     }
     [data-testid="stSidebar"] [data-testid="stSelectbox"] div[data-baseweb="select"] > div {
         padding: 1px 4px !important;
