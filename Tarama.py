@@ -64,18 +64,20 @@ BIST_KODLARI = [
     "YAYLA", "YBTAS", "YEOTK", "YESIL", "YGGYO", "YGYO", "YKBNK", "YKSLN", "YONGA", "YUNSA",
     "YYAPI", "YYLGD", "ZEDUR", "ZOREN", "ZRGYO"
 ]
+
+
 st.markdown("""
 <style>
-    /* 1. KUTUCUKLARI SOLA YASLA VE ARALARINDAKİ BOŞLUĞU AYARLA */
+    /* 1. KUTULARI SOLA YASLA VE ARALARINDAKİ BOŞLUĞU AYARLA */
     [data-testid="stSidebar"] [data-testid="stHorizontalBlock"] {
         display: flex !important;
         flex-direction: row !important;
         flex-wrap: nowrap !important;
         justify-content: flex-start !important;
-        gap: 4px !important; /* <-- KUTULAR ARASI MESAFE (0px yaparsanız yapışır) */
+        gap: 4px !important;
     }
 
-    /* 2. SÜTUNLARIN SAĞA DOĞRU AÇILMASINI ENGELLE */
+    /* 2. SÜTUNLARIN SAĞA DOĞRU YAYILMASINI ENGELLE */
     [data-testid="stSidebar"] [data-testid="stColumn"],
     [data-testid="stSidebar"] [data-testid="column"] {
         flex: 0 0 auto !important;
@@ -84,55 +86,26 @@ st.markdown("""
         padding: 0 !important;
     }
 
-    /* 3. SAYI KUTUSU GENİŞLİĞİ (Rakamlara yer açmak için 62px yaptık) */
-    [data-testid="stSidebar"] [data-testid="stNumberInput"],
-    [data-testid="stSidebar"] [data-testid="stNumberInput"] > div,
-    [data-testid="stSidebar"] [data-testid="stNumberInput"] input {
-        width: 62px !important; /* <-- KUTU ENİ (Daraltmak için 54px, genişletmek için 68px yapın) */
-        max-width: 62px !important;
+    /* 3. ZAMAN KUTUSU (İstediğiniz gibi tam 96px) */
+    [data-testid="stSidebar"] [data-testid="stSelectbox"]:first-of-type {
+        width: 96px !important;
+        max-width: 96px !important;
     }
 
-    /* 4. SAYI YAZISININ KESİLMEMESİ İÇİN İÇ BOŞLUK AYARI */
-    [data-testid="stSidebar"] [data-testid="stNumberInput"] > div {
-        position: relative !important;
-    }
-    [data-testid="stSidebar"] [data-testid="stNumberInput"] input {
-        padding: 2px 18px 2px 4px !important; /* Sağdan sadece oklar kadar (18px) boşluk bırakır */
-        font-size: 12px !important;
-        height: 30px !important;
-        text-align: center !important;
-    }
-
-    /* 5. ARTI (+) VE EKSİ (-) BUTONLARINI ÜST ÜSTE DİZ */
-    [data-testid="stSidebar"] [data-testid="stNumberInput"] button {
-        position: absolute !important;
-        right: 1px !important;
-        width: 15px !important;
-        height: 13px !important;
-        padding: 0 !important;
-        min-height: 0 !important;
-        line-height: 1 !important;
-        border: none !important;
-    }
-    [data-testid="stSidebar"] [data-testid="stNumberInput"] button:first-of-type {
-        bottom: 1px !important;
-    }
-    [data-testid="stSidebar"] [data-testid="stNumberInput"] button:last-of-type {
-        top: 1px !important;
-    }
-
-    /* 6. ZAMAN KUTUSU (Günlük, 15dk vb. kesilmemesi için 74px) */
+    /* 4. SAYI SEÇİM (ÇEVİRMELİ LİSTE) KUTULARI (54px dar genişlik) */
     [data-testid="stSidebar"] [data-testid="stSelectbox"] {
-        width: 98px !important; /* <-- ZAMAN KUTUSU ENİ */
-        max-width: 98px !important;
+        width: 54px !important;
+        max-width: 54px !important;
     }
+
+    /* 5. TÜM KUTULARIN İÇ BOŞLUK VE YAZI BOYUTU AYARI */
     [data-testid="stSidebar"] [data-testid="stSelectbox"] div[data-baseweb="select"] > div {
         padding: 1px 4px !important;
-        font-size: 11px !important;
+        font-size: 12px !important;
         min-height: 30px !important;
     }
 
-    /* 7. ÜST ETİKETLER (Periyot, Max K vb.) */
+    /* 6. ÜST ETİKETLER */
     [data-testid="stSidebar"] label {
         font-size: 10px !important;
         margin-bottom: 1px !important;
@@ -141,22 +114,24 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-hisseler = [kod + ".IS" for kod in BIST_KODLARI]
-
-
-
 st.sidebar.header("⚙️ Gösterge & Zaman")
 st.sidebar.caption(f"Havuz: {len(hisseler)} BIST Hissesi")
 
 ZAMANLAR = ["15dk", "30dk", "1s", "2s", "4s", "Günlük"]
 aktif_kurallar = []
 
+# Çevirmeli liste için sayı aralıkları
+DEG_MIN_LISTE = [round(x * 0.5, 1) for x in range(-10, 21)]   # -5.0 ile +10.0 arası
+DEG_MAX_LISTE = [round(x * 0.5, 1) for x in range(0, 21)]     # 0.0 ile +10.0 arası
+PERIYOT_LISTE = list(range(2, 201))                           # 2 ile 200 arası tüm sayılar
+YUZDE_LISTE   = list(range(5, 101, 5))                        # 5, 10, 15 ... 100
+
 # 1. Günlük Değişim
 aktif_degisim = st.sidebar.checkbox("Günlük Değişim (%)", value=True)
 if aktif_degisim:
     c1, c2 = st.sidebar.columns(2)
-    min_deg = c1.number_input("Min %", value=0.0, step=0.5)
-    max_deg = c2.number_input("Max %", value=6.0, step=0.5)
+    min_deg = c1.selectbox("Min %", DEG_MIN_LISTE, index=DEG_MIN_LISTE.index(0.0), key="dg_min")
+    max_deg = c2.selectbox("Max %", DEG_MAX_LISTE, index=DEG_MAX_LISTE.index(6.0), key="dg_max")
     aktif_kurallar.append(f"Günlük Değişim %{min_deg} - %{max_deg}")
 
 # 2. Stokastik RSI
@@ -164,8 +139,8 @@ aktif_stoch = st.sidebar.checkbox("Stokastik RSI Yukarı Keser", value=True)
 if aktif_stoch:
     c1, c2, c3 = st.sidebar.columns(3)
     stoch_zaman = c1.selectbox("Zaman", ZAMANLAR, index=5, key="st_z")
-    stoch_len = c2.number_input("Periyot", value=14, min_value=2, key="st_p")
-    stoch_ust = c3.number_input("Max K", value=80, min_value=5, max_value=100, key="st_u")
+    stoch_len   = c2.selectbox("Periyot", PERIYOT_LISTE, index=PERIYOT_LISTE.index(14), key="st_p")
+    stoch_ust   = c3.selectbox("Max K", YUZDE_LISTE, index=YUZDE_LISTE.index(80), key="st_u")
     aktif_kurallar.append(f"Stokastik RSI Yukarı Keser (K<{stoch_ust}) — **{stoch_zaman}**")
 
 # 3. MACD
@@ -173,9 +148,9 @@ aktif_macd = st.sidebar.checkbox("MACD Yukarı Keser", value=True)
 if aktif_macd:
     c1, c2, c3, c4 = st.sidebar.columns(4)
     macd_zaman = c1.selectbox("Zaman", ZAMANLAR, index=5, key="mc_z")
-    macd_fast = c2.number_input("Hızlı", value=12, min_value=2, key="mc_f")
-    macd_slow = c3.number_input("Yavaş", value=26, min_value=5, key="mc_s")
-    macd_sig = c4.number_input("Sinyal", value=9, min_value=2, key="mc_sg")
+    macd_fast  = c2.selectbox("Hızlı", PERIYOT_LISTE, index=PERIYOT_LISTE.index(12), key="mc_f")
+    macd_slow  = c3.selectbox("Yavaş", PERIYOT_LISTE, index=PERIYOT_LISTE.index(26), key="mc_s")
+    macd_sig   = c4.selectbox("Sinyal", PERIYOT_LISTE, index=PERIYOT_LISTE.index(9), key="mc_sg")
     aktif_kurallar.append(f"MACD ({macd_fast},{macd_slow},{macd_sig}) Yukarı Keser — **{macd_zaman}**")
 
 # 4. EMA Kesişimi
@@ -183,8 +158,8 @@ aktif_ema = st.sidebar.checkbox("EMA Yukarı Keser EMA", value=False)
 if aktif_ema:
     c1, c2, c3 = st.sidebar.columns(3)
     ema_zaman = c1.selectbox("Zaman", ZAMANLAR, index=5, key="em_z")
-    ema_kisa = c2.number_input("Kısa", value=9, min_value=2, key="em_k")
-    ema_uzun = c3.number_input("Uzun", value=21, min_value=5, key="em_u")
+    ema_kisa  = c2.selectbox("Kısa", PERIYOT_LISTE, index=PERIYOT_LISTE.index(9), key="em_k")
+    ema_uzun  = c3.selectbox("Uzun", PERIYOT_LISTE, index=PERIYOT_LISTE.index(21), key="em_u")
     aktif_kurallar.append(f"EMA({ema_kisa}) Yukarı Keser EMA({ema_uzun}) — **{ema_zaman}**")
 
 # 5. SMA Kesişimi
@@ -192,17 +167,17 @@ aktif_sma = st.sidebar.checkbox("SMA Yukarı Keser SMA", value=False)
 if aktif_sma:
     c1, c2, c3 = st.sidebar.columns(3)
     sma_zaman = c1.selectbox("Zaman", ZAMANLAR, index=0, key="sm_z")
-    sma_kisa = c2.number_input("Kısa", value=20, min_value=2, key="sm_k")
-    sma_uzun = c3.number_input("Uzun", value=50, min_value=5, key="sm_u")
+    sma_kisa  = c2.selectbox("Kısa", PERIYOT_LISTE, index=PERIYOT_LISTE.index(20), key="sm_k")
+    sma_uzun  = c3.selectbox("Uzun", PERIYOT_LISTE, index=PERIYOT_LISTE.index(50), key="sm_u")
     aktif_kurallar.append(f"SMA({sma_kisa}) Yukarı Keser SMA({sma_uzun}) — **{sma_zaman}**")
 
 # 6. RSI Sınır
 aktif_rsi = st.sidebar.checkbox("RSI Sınır Altında", value=False)
 if aktif_rsi:
     c1, c2, c3 = st.sidebar.columns(3)
-    rsi_zaman = c1.selectbox("Zaman", ZAMANLAR, index=5, key="rs_z")
-    rsi_periyot = c2.number_input("Periyot", value=14, min_value=2, key="rs_p")
-    rsi_max = c3.number_input("Max", value=45, min_value=5, max_value=95, key="rs_m")
+    rsi_zaman   = c1.selectbox("Zaman", ZAMANLAR, index=5, key="rs_z")
+    rsi_periyot = c2.selectbox("Periyot", PERIYOT_LISTE, index=PERIYOT_LISTE.index(14), key="rs_p")
+    rsi_max     = c3.selectbox("Max", YUZDE_LISTE, index=YUZDE_LISTE.index(45), key="rs_m")
     aktif_kurallar.append(f"RSI({rsi_periyot}) < {rsi_max} — **{rsi_zaman}**")
 
 
