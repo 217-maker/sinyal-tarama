@@ -106,13 +106,25 @@ st.markdown("""
     [data-testid="stSidebar"] [data-testid="stRadio"] > div[role="radiogroup"]::-webkit-scrollbar {
         display: none !important;
     }
-    /* YUVARLAK İŞARET KUTUSUNU KESİN OLARAK GİZLE */
-    [data-testid="stSidebar"] [data-testid="stRadio"] label > div:first-child,
+      /* YUVARLAK İŞARET KUTUSUNU KESİN OLARAK GİZLE (Güncel Streamlit Katmanı) */
+    [data-testid="stSidebar"] [data-testid="stRadio"] label > div:not(:last-child),
+    [data-testid="stSidebar"] [data-testid="stRadio"] label > span:first-child,
     [data-testid="stSidebar"] [data-testid="stRadio"] input[type="radio"] {
         display: none !important;
+        visibility: hidden !important;
         width: 0 !important;
         height: 0 !important;
-        opacity: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    /* Metin kutusunu tekerleğin tam genişliğine yay ve ortala */
+    [data-testid="stSidebar"] [data-testid="stRadio"] label > div:last-child {
+        width: 100% !important;
+        text-align: center !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
     }
     /* Satırları tam ortala ve seçili olanı parlak yeşil/beyaz vurgula */
     [data-testid="stSidebar"] [data-testid="stRadio"] label {
