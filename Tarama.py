@@ -79,7 +79,7 @@ st.markdown("""
         gap: 4px !important;
     }
 
-    /* 2. SÜTUNLARIN SAĞA DOĞRU YAYILMASINI ENGELLE */
+    /* 2. SÜTUNLARIN YAYILMASINI ENGELLE */
     [data-testid="stSidebar"] [data-testid="stColumn"],
     [data-testid="stSidebar"] [data-testid="column"] {
         flex: 0 0 auto !important;
@@ -88,26 +88,32 @@ st.markdown("""
         padding: 0 !important;
     }
 
-    /* 3. ZAMAN KUTUSU (İstediğiniz gibi tam 96px) */
-    [data-testid="stSidebar"] [data-testid="stSelectbox"]:first-of-type {
+    /* 3. TÜM SEÇİM KUTULARINI VARSAYILAN OLARAK 48px DARALT */
+    [data-testid="stSidebar"] [data-testid="stSelectbox"] {
+        width: 48px !important;
+        max-width: 48px !important;
+    }
+
+    /* 4. SADECE İLK SÜTUNDAKİ (1. KUTU) ZAMAN SEÇİCİYİ 96px YAP */
+    [data-testid="stSidebar"] [data-testid="stHorizontalBlock"] > div:first-child [data-testid="stSelectbox"] {
         width: 96px !important;
         max-width: 96px !important;
     }
 
-    /* 4. SAYI SEÇİM (ÇEVİRMELİ LİSTE) KUTULARI (54px dar genişlik) */
-    [data-testid="stSidebar"] [data-testid="stSelectbox"] {
-        width: 54px !important;
-        max-width: 54px !important;
+    /* 5. AŞAĞI OK İŞARETİNİ (SVG) GİZLE (Sayıya dokununca liste açılır) */
+    [data-testid="stSidebar"] [data-testid="stSelectbox"] svg {
+        display: none !important;
     }
 
-    /* 5. TÜM KUTULARIN İÇ BOŞLUK VE YAZI BOYUTU AYARI */
+    /* 6. KUTU İÇİ YAZIYI ORTALA VE BOŞLUKLARI SIFIRLA */
     [data-testid="stSidebar"] [data-testid="stSelectbox"] div[data-baseweb="select"] > div {
-        padding: 1px 4px !important;
+        padding: 2px 2px !important;
         font-size: 12px !important;
         min-height: 30px !important;
+        justify-content: center !important;
     }
 
-    /* 6. ÜST ETİKETLER */
+    /* 7. ÜST ETİKETLER */
     [data-testid="stSidebar"] label {
         font-size: 10px !important;
         margin-bottom: 1px !important;
@@ -115,6 +121,7 @@ st.markdown("""
     }
 </style>
 """, unsafe_allow_html=True)
+
 
 st.sidebar.header("⚙️ Gösterge & Zaman")
 st.sidebar.caption(f"Havuz: {len(hisseler)} BIST Hissesi")
