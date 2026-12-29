@@ -67,178 +67,218 @@ BIST_KODLARI = [
 
 hisseler = [kod + ".IS" for kod in BIST_KODLARI]
 
-st.sidebar.header("⚙️ Gösterge Filtreleri")
-st.sidebar.success(f"Aktif Havuz: {len(hisseler)} BIST Hissesi")
+st.sidebar.header("⚙️ Gösterge & Zaman Ayarları")
+st.sidebar.caption(f"Havuz: {len(hisseler)} BIST Hissesi")
 
+ZAMANLAR = ["15dk", "30dk", "1s", "2s", "4s", "Günlük"]
+aktif_kurallar = []
+
+# 1. Günlük Değişim
 aktif_degisim = st.sidebar.checkbox("Günlük Değişim (%)", value=True)
 if aktif_degisim:
     c1, c2 = st.sidebar.columns(2)
-    min_deg = c1.number_input("Min %", value=0.0, step=0.5)
-    max_deg = c2.number_input("Max %", value=6.0, step=0.5)
+    min_deg = c1.number_input("Min %", value=0.0, step=0.5, label_visibility="collapsed")
+    max_deg = c2.number_input("Max %", value=6.0, step=0.5, label_visibility="collapsed")
+    aktif_kurallar.append(f"Günlük Değişim %{min_deg} ile %{max_deg} arası")
 
 st.sidebar.divider()
 
-aktif_stoch = st.sidebar.checkbox("Stokastik RSI (K > D Kesişim)", value=True)
+# 2. Stokastik RSI
+aktif_stoch = st.sidebar.checkbox("Stokastik RSI Yukarı Keser", value=True)
 if aktif_stoch:
+    stoch_zaman = st.sidebar.radio("Stok Zaman", ZAMANLAR, index=5, horizontal=True, label_visibility="collapsed")
     c1, c2 = st.sidebar.columns(2)
-    stoch_len = c1.number_input("RSI Periyot", value=14, min_value=2)
-    stoch_ust = c2.number_input("Max K Seviyesi", value=80, min_value=5, max_value=100)
+    stoch_len = c1.number_input("Periyot", value=14, min_value=2, key="st_p")
+    stoch_ust = c2.number_input("Max K", value=80, min_value=5, max_value=100, key="st_u")
+    aktif_kurallar.append(f"Stokastik RSI Yukarı Keser (K<{stoch_ust}) — **{stoch_zaman}**")
 
 st.sidebar.divider()
 
-aktif_macd = st.sidebar.checkbox("MACD (Yukarı Kesişim)", value=True)
+# 3. MACD
+aktif_macd = st.sidebar.checkbox("MACD Yukarı Keser", value=True)
 if aktif_macd:
+    macd_zaman = st.sidebar.radio("MACD Zaman", ZAMANLAR, index=5, horizontal=True, label_visibility="collapsed")
     c1, c2, c3 = st.sidebar.columns(3)
-    macd_fast = c1.number_input("Hızlı", value=12, min_value=2)
-    macd_slow = c2.number_input("Yavaş", value=26, min_value=5)
-    macd_sig = c3.number_input("Sinyal", value=9, min_value=2)
+    macd_fast = c1.number_input("Hızlı", value=12, min_value=2, key="mc_f")
+    macd_slow = c2.number_input("Yavaş", value=26, min_value=5, key="mc_s")
+    macd_sig = c3.number_input("Sinyal", value=9, min_value=2, key="mc_sg")
+    aktif_kurallar.append(f"MACD ({macd_fast},{macd_slow},{macd_sig}) Yukarı Keser — **{macd_zaman}**")
 
 st.sidebar.divider()
 
-aktif_ema_kesisim = st.sidebar.checkbox("EMA Kesişimi (Kısa > Uzun)", value=False)
-if aktif_ema_kesisim:
+# 4. EMA Kesişimi
+aktif_ema = st.sidebar.checkbox("EMA Yukarı Keser EMA", value=False)
+if aktif_ema:
+    ema_zaman = st.sidebar.radio("EMA Zaman", ZAMANLAR, index=5, horizontal=True, label_visibility="collapsed")
     c1, c2 = st.sidebar.columns(2)
-    ema_kisa = c1.number_input("Kısa EMA", value=9, min_value=2)
-    ema_uzun = c2.number_input("Uzun EMA", value=21, min_value=5)
+    ema_kisa = c1.number_input("Kısa EMA", value=9, min_value=2, key="em_k")
+    ema_uzun = c2.number_input("Uzun EMA", value=21, min_value=5, key="em_u")
+    aktif_kurallar.append(f"EMA({ema_kisa}) Yukarı Keser EMA({ema_uzun}) — **{ema_zaman}**")
 
 st.sidebar.divider()
 
-aktif_sma_kesisim = st.sidebar.checkbox("SMA Kesişimi (Kısa > Uzun)", value=False)
-if aktif_sma_kesisim:
+# 5. SMA Kesişimi
+aktif_sma = st.sidebar.checkbox("SMA Yukarı Keser SMA", value=False)
+if aktif_sma:
+    sma_zaman = st.sidebar.radio("SMA Zaman", ZAMANLAR, index=0, horizontal=True, label_visibility="collapsed")
     c1, c2 = st.sidebar.columns(2)
-    sma_kisa = c1.number_input("Kısa SMA", value=20, min_value=2)
-    sma_uzun = c2.number_input("Uzun SMA", value=50, min_value=5)
+    sma_kisa = c1.number_input("Kısa SMA", value=20, min_value=2, key="sm_k")
+    sma_uzun = c2.number_input("Uzun SMA", value=50, min_value=5, key="sm_u")
+    aktif_kurallar.append(f"SMA({sma_kisa}) Yukarı Keser SMA({sma_uzun}) — **{sma_zaman}**")
 
 st.sidebar.divider()
 
-aktif_rsi = st.sidebar.checkbox("RSI Sınır Filtresi", value=False)
+# 6. RSI Sınır
+aktif_rsi = st.sidebar.checkbox("RSI Sınır Altında", value=False)
 if aktif_rsi:
+    rsi_zaman = st.sidebar.radio("RSI Zaman", ZAMANLAR, index=5, horizontal=True, label_visibility="collapsed")
     c1, c2 = st.sidebar.columns(2)
-    rsi_periyot = c1.number_input("Periyot", value=14, min_value=2)
-    rsi_max = c2.number_input("RSI Altında", value=45, min_value=5, max_value=95)
+    rsi_periyot = c1.number_input("RSI Periyot", value=14, min_value=2, key="rs_p")
+    rsi_max = c2.number_input("Max RSI", value=45, min_value=5, max_value=95, key="rs_m")
+    aktif_kurallar.append(f"RSI({rsi_periyot}) < {rsi_max} — **{rsi_zaman}**")
 
-zaman_secimi = st.radio(
-    "Zaman Aralığı:",
-    options=["15 Dakika", "1 Saat", "4 Saat", "Günlük", "Haftalık"],
-    index=3,
-    horizontal=True
-)
+st.subheader("📋 Seçili Tarama Kuralları")
+if aktif_kurallar:
+    for kural in aktif_kurallar:
+        st.markdown(f"✅ {kural}")
+else:
+    st.warning("Sol menüden en az bir gösterge seçin.")
 
-zaman_ayarlari = {
-    "15 Dakika": {"interval": "15m", "period": "1mo"},
-    "1 Saat":    {"interval": "1h",  "period": "3mo"},
-    "4 Saat":    {"interval": "1h",  "period": "6mo"},
-    "Günlük":    {"interval": "1d",  "period": "1y"},
-    "Haftalık":  {"interval": "1wk", "period": "2y"}
-}
+def mum_olustur(df_ham, hedef_zaman):
+    if df_ham is None or df_ham.empty:
+        return pd.DataFrame()
+    if hedef_zaman in ["15dk", "1s", "Günlük"]:
+        return df_ham
+    kural_map = {"30dk": "30min", "2s": "2h", "4s": "4h"}
+    return df_ham.resample(kural_map[hedef_zaman]).agg({
+        "Open": "first", "High": "max", "Low": "min", "Close": "last", "Volume": "sum"
+    }).dropna()
 
-def analiz_et(df):
+def indikatör_hesapla(df, tip):
     close = df["Close"]
-    r_len = rsi_periyot if aktif_rsi else 14
-    delta = close.diff()
-    gain = (delta.where(delta > 0, 0)).ewm(alpha=1/r_len, adjust=False).mean()
-    loss = (-delta.where(delta < 0, 0)).ewm(alpha=1/r_len, adjust=False).mean()
-    df["RSI"] = 100 - (100 / (1 + (gain / loss)))
-    
-    s_len = stoch_len if aktif_stoch else 14
-    min_rsi = df["RSI"].rolling(window=s_len).min()
-    max_rsi = df["RSI"].rolling(window=s_len).max()
-    stoch_raw = ((df["RSI"] - min_rsi) / (max_rsi - min_rsi)) * 100
-    df["STOCH_K"] = stoch_raw.rolling(window=3).mean()
-    df["STOCH_D"] = df["STOCH_K"].rolling(window=3).mean()
-    
-    f_len = macd_fast if aktif_macd else 12
-    sl_len = macd_slow if aktif_macd else 26
-    sg_len = macd_sig if aktif_macd else 9
-    ema_f = close.ewm(span=f_len, adjust=False).mean()
-    ema_sl = close.ewm(span=sl_len, adjust=False).mean()
-    df["MACD"] = ema_f - ema_sl
-    df["MACD_SIGNAL"] = df["MACD"].ewm(span=sg_len, adjust=False).mean()
-    
-    if aktif_ema_kesisim:
-        df["EMA_KISA"] = close.ewm(span=ema_kisa, adjust=False).mean()
-        df["EMA_UZUN"] = close.ewm(span=ema_uzun, adjust=False).mean()
-    if aktif_sma_kesisim:
-        df["SMA_KISA"] = close.rolling(window=sma_kisa).mean()
-        df["SMA_UZUN"] = close.rolling(window=sma_uzun).mean()
-    return df
+    if tip == "STOCH":
+        delta = close.diff()
+        gain = (delta.where(delta > 0, 0)).ewm(alpha=1/stoch_len, adjust=False).mean()
+        loss = (-delta.where(delta < 0, 0)).ewm(alpha=1/stoch_len, adjust=False).mean()
+        rsi = 100 - (100 / (1 + (gain / loss)))
+        min_r = rsi.rolling(window=stoch_len).min()
+        max_r = rsi.rolling(window=stoch_len).max()
+        k = (((rsi - min_r) / (max_r - min_r)) * 100).rolling(window=3).mean()
+        d = k.rolling(window=3).mean()
+        return k, d
+    elif tip == "MACD":
+        ema_f = close.ewm(span=macd_fast, adjust=False).mean()
+        ema_s = close.ewm(span=macd_slow, adjust=False).mean()
+        m = ema_f - ema_s
+        s = m.ewm(span=macd_sig, adjust=False).mean()
+        return m, s
+    elif tip == "EMA":
+        return close.ewm(span=ema_kisa, adjust=False).mean(), close.ewm(span=ema_uzun, adjust=False).mean()
+    elif tip == "SMA":
+        return close.rolling(window=sma_kisa).mean(), close.rolling(window=sma_uzun).mean()
+    elif tip == "RSI":
+        delta = close.diff()
+        gain = (delta.where(delta > 0, 0)).ewm(alpha=1/rsi_periyot, adjust=False).mean()
+        loss = (-delta.where(delta < 0, 0)).ewm(alpha=1/rsi_periyot, adjust=False).mean()
+        return 100 - (100 / (1 + (gain / loss)))
 
-if st.button(f"🚀 BIST Tüm ({len(hisseler)} Hisse) - {zaman_secimi} Tara", use_container_width=True):
+if st.button("🚀 Taramayı Başlat", use_container_width=True, disabled=len(aktif_kurallar) == 0):
     sonuclar = []
     ilerleme = st.progress(0)
-    durum_metni = st.empty()
-    ayar = zaman_ayarlari[zaman_secimi]
-    
+    durum = st.empty()
+
+    # Sadece seçili göstergelerin ihtiyaç duyduğu ham veri tiplerini belirle (Hız optimizasyonu)
+    gereken_ham = {"Günlük"}
+    secili_zamanlar = []
+    if aktif_stoch: secili_zamanlar.append(stoch_zaman)
+    if aktif_macd:  secili_zamanlar.append(macd_zaman)
+    if aktif_ema:   secili_zamanlar.append(ema_zaman)
+    if aktif_sma:   secili_zamanlar.append(sma_zaman)
+    if aktif_rsi:   secili_zamanlar.append(rsi_zaman)
+
+    for z in secili_zamanlar:
+        if z in ["15dk", "30dk"]: gereken_ham.add("15m")
+        elif z in ["1s", "2s", "4s"]: gereken_ham.add("1h")
+
     paket_boyutu = 75
     toplam_paket = (len(hisseler) + paket_boyutu - 1) // paket_boyutu
-    
+
     for p in range(toplam_paket):
         grup = hisseler[p * paket_boyutu : (p + 1) * paket_boyutu]
-        durum_metni.text(f"Taranıyor: {min((p+1)*paket_boyutu, len(hisseler))} / {len(hisseler)} hisse...")
+        durum.text(f"Taranıyor: {min((p+1)*paket_boyutu, len(hisseler))} / {len(hisseler)} hisse...")
         try:
-            df_gun_toplu = yf.download(grup, period="5d", interval="1d", group_by="ticker", progress=False)
-            df_per_toplu = yf.download(grup, period=ayar["period"], interval=ayar["interval"], group_by="ticker", progress=False)
-            
+            veriler = {}
+            veriler["Günlük"] = yf.download(grup, period="1y", interval="1d", group_by="ticker", progress=False)
+            if "15m" in gereken_ham:
+                veriler["15m"] = yf.download(grup, period="1mo", interval="15m", group_by="ticker", progress=False)
+            if "1h" in gereken_ham:
+                veriler["1h"] = yf.download(grup, period="6mo", interval="1h", group_by="ticker", progress=False)
+
             for hisse in grup:
                 try:
-                    df_g = df_gun_toplu[hisse].dropna() if len(grup) > 1 else df_gun_toplu.dropna()
-                    if len(df_g) < 2:
-                        continue
+                    df_g = veriler["Günlük"][hisse].dropna()
+                    if len(df_g) < 2: continue
                     gunluk_deg = ((df_g["Close"].iloc[-1] - df_g["Close"].iloc[-2]) / df_g["Close"].iloc[-2]) * 100
-                    
+
                     if aktif_degisim and not (min_deg <= gunluk_deg <= max_deg):
                         continue
-                        
-                    df = df_per_toplu[hisse].dropna() if len(grup) > 1 else df_per_toplu.dropna()
-                    if zaman_secimi == "4 Saat":
-                        df = df.resample("4h").agg({"Open":"first", "High":"max", "Low":"min", "Close":"last", "Volume":"sum"}).dropna()
-                        
-                    min_veri = 35
-                    if aktif_ema_kesisim:
-                        min_veri = max(min_veri, ema_uzun + 2)
-                    if aktif_sma_kesisim:
-                        min_veri = max(min_veri, sma_uzun + 2)
-                    if len(df) < min_veri:
-                        continue
-                        
-                    df = analiz_et(df)
-                    son = df.iloc[-1]
-                    onceki = df.iloc[-2]
-                    
+
+                    def veri_al(z_adi):
+                        ham_key = "15m" if z_adi in ["15dk", "30dk"] else ("1h" if z_adi in ["1s", "2s", "4s"] else "Günlük")
+                        return mum_olustur(veriler[ham_key][hisse].dropna(), z_adi)
+
                     if aktif_stoch:
-                        if not ((onceki["STOCH_K"] < onceki["STOCH_D"]) and (son["STOCH_K"] > son["STOCH_D"]) and (son["STOCH_K"] <= stoch_ust)):
+                        df_s = veri_al(stoch_zaman)
+                        if len(df_s) < stoch_len + 5: continue
+                        k, d = indikatör_hesapla(df_s, "STOCH")
+                        if not ((k.iloc[-2] < d.iloc[-2]) and (k.iloc[-1] > d.iloc[-1]) and (k.iloc[-1] <= stoch_ust)):
                             continue
+
                     if aktif_macd:
-                        if not ((onceki["MACD"] < onceki["MACD_SIGNAL"]) and (son["MACD"] > son["MACD_SIGNAL"])):
+                        df_m = veri_al(macd_zaman)
+                        if len(df_m) < macd_slow + 5: continue
+                        m, s = indikatör_hesapla(df_m, "MACD")
+                        if not ((m.iloc[-2] < s.iloc[-2]) and (m.iloc[-1] > s.iloc[-1])):
                             continue
-                    if aktif_ema_kesisim:
-                        if not ((onceki["EMA_KISA"] < onceki["EMA_UZUN"]) and (son["EMA_KISA"] > son["EMA_UZUN"])):
+
+                    if aktif_ema:
+                        df_e = veri_al(ema_zaman)
+                        if len(df_e) < ema_uzun + 2: continue
+                        ek, eu = indikatör_hesapla(df_e, "EMA")
+                        if not ((ek.iloc[-2] < eu.iloc[-2]) and (ek.iloc[-1] > eu.iloc[-1])):
                             continue
-                    if aktif_sma_kesisim:
-                        if not ((onceki["SMA_KISA"] < onceki["SMA_UZUN"]) and (son["SMA_KISA"] > son["SMA_UZUN"])):
+
+                    if aktif_sma:
+                        df_sm = veri_al(sma_zaman)
+                        if len(df_sm) < sma_uzun + 2: continue
+                        sk, su = indikatör_hesapla(df_sm, "SMA")
+                        if not ((sk.iloc[-2] < su.iloc[-2]) and (sk.iloc[-1] > su.iloc[-1])):
                             continue
+
                     if aktif_rsi:
-                        if not (son["RSI"] <= rsi_max):
+                        df_r = veri_al(rsi_zaman)
+                        if len(df_r) < rsi_periyot + 2: continue
+                        r = indikatör_hesapla(df_r, "RSI")
+                        if not (r.iloc[-1] <= rsi_max):
                             continue
-                            
-                    hacim_lot = int(son["Volume"]) if pd.notna(son["Volume"]) else 0
+
+                    hacim_lot = int(df_g["Volume"].iloc[-1]) if pd.notna(df_g["Volume"].iloc[-1]) else 0
                     sonuclar.append({
                         "Hisse": hisse.replace(".IS", ""),
-                        "Fiyat": round(son["Close"], 2),
+                        "Fiyat": round(df_g["Close"].iloc[-1], 2),
                         "Günlük %": round(gunluk_deg, 2),
-                        "Hacim (Lot)": f"{hacim_lot:,}".replace(",", "."),
-                        "Stok K": round(son["STOCH_K"], 1),
-                        "RSI": round(son["RSI"], 1)
+                        "Günlük Hacim": f"{hacim_lot:,}".replace(",", ".")
                     })
                 except Exception:
                     continue
         except Exception:
             pass
         ilerleme.progress((p + 1) / toplam_paket)
-        
-    durum_metni.empty()
+
+    durum.empty()
     if sonuclar:
-        st.success(f"[{zaman_secimi}] periyodunda {len(sonuclar)} hisse bulundu!")
+        st.success(f"Tüm kriterlere uyan {len(sonuclar)} hisse bulundu!")
         st.dataframe(pd.DataFrame(sonuclar), use_container_width=True, hide_index=True)
     else:
         st.warning("Seçili kriterlerin tamamına uyan hisse bulunamadı.")
+
